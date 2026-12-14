@@ -2,7 +2,6 @@
 
 outputFolder=_output
 artifactsFolder=_artifacts
-uiFolder="$outputFolder/UI"
 framework="${FRAMEWORK:=net8.0}"
 
 mkdir -p $artifactsFolder
@@ -20,13 +19,10 @@ do
     
   echo "Creating package for $name"
 
-  echo "Copying UI"
-  cp -r $uiFolder $radarrFolder
-  
   echo "Setting permissions"
-  find $radarrFolder -name "ffprobe" -exec chmod a+x {} 2>/dev/null || true
-  find $radarrFolder -name "Radarr" -exec chmod a+x {} 2>/dev/null || true
-  find $radarrFolder -name "Radarr.Update" -exec chmod a+x {} 2>/dev/null || true
+  find $radarrFolder -name "ffprobe" -exec chmod a+x {} \;
+  find $radarrFolder -name "Radarr" -exec chmod a+x {} \;
+  find $radarrFolder -name "Radarr.Update" -exec chmod a+x {} \;
   
   if [[ "$name" == *"osx"* ]]; then
     echo "Creating macOS package"
@@ -61,14 +57,5 @@ do
     else
       (cd $folderName; zip -rq "../../../$artifactsFolder/$archiveName.zip" ./Radarr)
     fi
-  fi
-done
-
-# Copy Inno Setup Windows installers if present and apply fork version
-upstream_ver="${RADARRVERSION%%-*}"
-for exe in distribution/windows/setup/output/Radarr.*.exe; do
-  if [ -f "$exe" ]; then
-    name="$(basename "$exe")"
-    cp "$exe" "_artifacts/${name/$upstream_ver/$RADARRVERSION}"
   fi
 done
